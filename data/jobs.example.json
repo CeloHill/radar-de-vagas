@@ -1,0 +1,139 @@
+[
+  {
+    "company": "Contoso Varejo",
+    "title": "Analista de Dados Sênior",
+    "targetRole": "Analista de Dados Sênior",
+    "location": "São Paulo, SP",
+    "workMode": "hybrid",
+    "url": "https://example.com/vagas/contoso-analista-de-dados-senior",
+    "postedAt": "2026-11-27",
+    "score": 91,
+    "reasons": [
+      "Seis anos com SQL e Python, que a vaga lista como requisitos principais.",
+      "Experiência em varejo com análise de sortimento e precificação, o mesmo contexto do time.",
+      "Já liderou a migração de relatórios para dbt, tecnologia central da vaga."
+    ],
+    "gaps": ["A vaga pede vivência com testes A/B em larga escala, pouco evidente no currículo."]
+  },
+  {
+    "company": "Fabrikam Energia",
+    "title": "Analytics Engineer",
+    "targetRole": "Analytics Engineer",
+    "location": "Brasil",
+    "workMode": "remote",
+    "url": "https://example.com/vagas/fabrikam-analytics-engineer",
+    "postedAt": "2026-11-25",
+    "score": 87,
+    "reasons": [
+      "Modelagem dimensional e dbt aparecem em três experiências do currículo.",
+      "Vaga remota para todo o Brasil, dentro das preferências.",
+      "Senioridade pedida (pleno a sênior) coincide com o tempo de carreira."
+    ],
+    "gaps": ["Airflow é exigido e o currículo cita apenas orquestração com ferramentas internas."]
+  },
+  {
+    "company": "Northwind Alimentos",
+    "title": "Especialista em Business Intelligence",
+    "targetRole": "Especialista em BI",
+    "location": "Curitiba, PR",
+    "workMode": "hybrid",
+    "url": "https://example.com/vagas/northwind-especialista-bi",
+    "postedAt": "2026-11-20",
+    "score": 82,
+    "reasons": [
+      "Domínio de Power BI com mais de 40 painéis publicados para diretoria.",
+      "Experiência com indicadores de cadeia de suprimentos, foco da área.",
+      "Histórico de treinar usuários de negócio, citado como responsabilidade da vaga."
+    ],
+    "gaps": ["Modelo híbrido em Curitiba exige mudança de cidade."]
+  },
+  {
+    "company": "Tailspin Logística",
+    "title": "Analista de Dados Sênior",
+    "targetRole": "Analista de Dados Sênior",
+    "location": "Brasil",
+    "workMode": "remote",
+    "url": "https://example.com/vagas/tailspin-analista-de-dados",
+    "postedAt": "2026-11-29",
+    "score": 78,
+    "reasons": [
+      "SQL avançado e Python cobrem os requisitos obrigatórios.",
+      "Vaga remota, dentro das preferências.",
+      "Experiência com métricas operacionais se aproxima do contexto de logística."
+    ],
+    "gaps": [
+      "Nunca atuou no setor de logística.",
+      "Inglês avançado para reuniões com a matriz; o currículo indica nível intermediário."
+    ]
+  },
+  {
+    "company": "Litware Saúde",
+    "title": "Cientista de Dados Pleno",
+    "targetRole": "Cientista de Dados Pleno",
+    "location": "Belo Horizonte, MG",
+    "workMode": "onsite",
+    "url": "https://example.com/vagas/litware-cientista-de-dados",
+    "postedAt": null,
+    "score": 71,
+    "reasons": [
+      "Base sólida em estatística e Python.",
+      "Projeto de previsão de demanda descrito no currículo usa as mesmas técnicas pedidas.",
+      "Nível pleno compatível com a experiência em modelagem."
+    ],
+    "gaps": [
+      "Trabalho presencial em outra cidade.",
+      "Pouca experiência com modelos em produção."
+    ]
+  },
+  {
+    "company": "Proseware Sistemas",
+    "title": "Coordenador de Dados",
+    "targetRole": "Coordenador de Dados",
+    "location": "São Paulo, SP",
+    "workMode": "hybrid",
+    "url": "https://example.com/vagas/proseware-coordenador-de-dados",
+    "postedAt": "2026-11-18",
+    "score": 66,
+    "reasons": [
+      "Já coordenou informalmente um time de três analistas.",
+      "Conhece toda a stack usada pela equipe.",
+      "Localização e modelo de trabalho dentro das preferências."
+    ],
+    "gaps": ["A vaga pede dois anos de gestão formal de pessoas."]
+  },
+  {
+    "company": "Wingtip Pagamentos",
+    "title": "Analytics Engineer",
+    "targetRole": "Analytics Engineer",
+    "location": "Florianópolis, SC",
+    "workMode": "remote",
+    "url": "https://example.com/vagas/wingtip-analytics-engineer",
+    "postedAt": "2026-11-22",
+    "score": 58,
+    "reasons": [
+      "Experiência com dbt e modelagem de dados.",
+      "Vaga remota.",
+      "Vivência com dados financeiros em um projeto anterior."
+    ],
+    "gaps": ["Inglês fluente é eliminatório e o currículo indica nível intermediário."]
+  },
+  {
+    "company": "Adatum Educação",
+    "title": "Analista de BI",
+    "targetRole": "Especialista em BI",
+    "location": "Recife, PE",
+    "workMode": "onsite",
+    "url": "https://example.com/vagas/adatum-analista-bi",
+    "postedAt": "2026-11-10",
+    "score": 52,
+    "reasons": [
+      "Domínio das ferramentas de BI pedidas.",
+      "Experiência com indicadores de retenção.",
+      "Requisitos técnicos atendidos por completo."
+    ],
+    "gaps": [
+      "Senioridade da vaga fica um pouco abaixo do perfil.",
+      "Presencial em outra cidade."
+    ]
+  }
+]

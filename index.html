@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar de vagas</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f6f3;
+    --surface: #ffffff;
+    --text: #1d1d1b;
+    --muted: #63635c;
+    --line: #dfdfd8;
+    --accent: #1d4f91;
+    --score-high: #1f7a52;
+    --score-mid: #a8720b;
+    --score-low: #8b8b84;
+    --notice-bg: #fbeeda;
+    --notice-text: #5f3d05;
+    --radius: 4px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151614;
+      --surface: #1c1d1b;
+      --text: #ecebe6;
+      --muted: #a3a29b;
+      --line: #31322f;
+      --accent: #8ab4f0;
+      --score-high: #56bd8b;
+      --score-mid: #d9a842;
+      --score-low: #77776f;
+      --notice-bg: #3a2c12;
+      --notice-text: #f1d9a6;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .page { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+  .muted { color: var(--muted); }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  .top h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+  .top p { margin: 2px 0 0; }
+  .top-actions { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+
+  .notice {
+    margin: 16px 0 0; padding: 10px 12px; border-radius: var(--radius);
+    background: var(--notice-bg); color: var(--notice-text);
+  }
+
+  .toolbar { display: grid; grid-template-columns: 2fr 1fr 1.4fr 1fr; gap: 12px; margin: 24px 0 16px; }
+  .field { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+  input, select, button { font: inherit; color: var(--text); }
+  input[type="search"], select {
+    width: 100%; height: 36px; padding: 0 10px;
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; height: 32px; padding: 0 12px;
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+    font-size: 13px; text-decoration: none; white-space: nowrap; cursor: pointer;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--muted); }
+  .btn:disabled { opacity: 0.5; cursor: default; }
+  .btn[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+  .btn-link { border-color: var(--accent); color: var(--accent); }
+
+  .jobs {
+    list-style: none; margin: 0; padding: 0;
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+  }
+  .jobs:empty { display: none; }
+  .job { display: grid; grid-template-columns: minmax(0, 1fr) auto; border-top: 1px solid var(--line); }
+  .job:first-child { border-top: 0; }
+  .job[data-status="dismissed"] summary { opacity: 0.6; }
+
+  summary {
+    display: grid; grid-template-columns: 10px minmax(0, 1.6fr) minmax(0, 1fr) 170px;
+    gap: 14px; align-items: center; padding: 14px 16px; cursor: pointer; list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  .chevron {
+    width: 8px; height: 8px;
+    border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted);
+    transform: rotate(-45deg); transition: transform 0.15s;
+  }
+  details[open] .chevron { transform: rotate(45deg); }
+  .job-title { display: block; font-weight: 600; }
+  .job-company { display: block; color: var(--muted); }
+  .job-meta { color: var(--muted); font-size: 13px; }
+  .job-meta span { display: block; }
+
+  .score { display: grid; grid-template-columns: 1fr 44px; gap: 10px; align-items: center; }
+  .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .fill { display: block; height: 100%; border-radius: 3px; background: var(--score-low); }
+  .score.high .fill { background: var(--score-high); }
+  .score.mid .fill { background: var(--score-mid); }
+  .pct { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+
+  .actions { display: flex; gap: 8px; align-items: flex-start; padding: 14px 16px 14px 0; }
+
+  .body { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; padding: 2px 16px 18px 40px; }
+  .body h2 {
+    margin: 0 0 6px; font-size: 12px; font-weight: 600;
+    letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted);
+  }
+  .body ul { margin: 0; padding-left: 18px; list-style: disc; }
+  .body li + li { margin-top: 4px; }
+  .body p { margin: 0; }
+  .body-footer {
+    grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px;
+  }
+
+  .empty {
+    padding: 32px 24px; border: 1px dashed var(--line); border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .empty h2 { margin: 0 0 8px; font-size: 16px; }
+  .empty ol { margin: 0; padding-left: 20px; }
+  .empty li + li { margin-top: 4px; }
+  code {
+    padding: 1px 5px; border-radius: 3px; background: var(--bg);
+    font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .disclaimer { margin: 20px 0 0; font-size: 13px; }
+
+  @media (max-width: 760px) {
+    .toolbar { grid-template-columns: 1fr 1fr; }
+    .toolbar .field:first-child { grid-column: 1 / -1; }
+    .job { grid-template-columns: minmax(0, 1fr); }
+    summary { grid-template-columns: 10px minmax(0, 1fr); }
+    .job-meta, .score { grid-column: 2; }
+    .actions { padding: 0 16px 14px 40px; }
+    .body { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { .chevron { transition: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div>
+      <h1>Radar de vagas</h1>
+      <p id="counts" class="muted" aria-live="polite"></p>
+    </div>
+    <div class="top-actions">
+      <span id="updated" class="muted"></span>
+      <button id="clear" type="button" class="btn" disabled>Limpar lista</button>
+    </div>
+  </header>
+
+  <p id="notice" class="notice" role="alert" hidden></p>
+
+  <div class="toolbar" role="search">
+    <label class="field">Buscar
+      <input id="q" type="search" placeholder="Empresa, cargo ou local" autocomplete="off">
+    </label>
+    <label class="field">Situação
+      <select id="status">
+        <option value="active">Ativas</option>
+        <option value="new">Novas</option>
+        <option value="applied">Candidatadas</option>
+        <option value="dismissed">Descartadas</option>
+        <option value="all">Todas</option>
+      </select>
+    </label>
+    <label class="field">Cargo-alvo
+      <select id="role"><option value="">Todos</option></select>
+    </label>
+    <label class="field">Ordenar por
+      <select id="sort">
+        <option value="score">Compatibilidade</option>
+        <option value="date">Mais recentes</option>
+      </select>
+    </label>
+  </div>
+
+  <main>
+    <ol id="list" class="jobs" tabindex="-1" aria-label="Vagas encontradas"></ol>
+
+    <section id="empty" class="empty" hidden>
+      <h2>Nenhuma vaga por aqui ainda</h2>
+      <ol>
+        <li>Coloque seu currículo na pasta <code>resume/</code>.</li>
+        <li>Abra esta pasta no seu editor com IA e peça: <code>buscar vagas</code>.</li>
+        <li>Deixe esta página aberta. As vagas aparecem sozinhas conforme a IA encontra.</li>
+      </ol>
+    </section>
+
+    <p id="no-match" class="empty muted" hidden>Nenhuma vaga com esses filtros.</p>
+  </main>
+
+  <p class="disclaimer muted">
+    A compatibilidade é uma estimativa feita pela IA a partir do seu currículo. Leia a vaga antes de se candidatar.
+  </p>
+</div>
+
+<script>
+  const API_URL = '/api/jobs';
+  const POLL_MS = 4000;
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const SCORE_MAX = 100;
+  const SCORE_HIGH = 80;
+  const SCORE_MID = 60;
+  const STATUS = { NEW: 'new', APPLIED: 'applied', DISMISSED: 'dismissed' };
+  const FILTER = { ACTIVE: 'active', ALL: 'all' };
+  const SORT_BY_DATE = 'date';
+  const WORK_MODE_LABEL = { remote: 'Remoto', hybrid: 'Híbrido', onsite: 'Presencial' };
+  const TEXT = {
+    offline: 'Sem conexão com o painel. Na pasta do projeto, rode "node jobs.mjs" e abra o endereço que aparecer.',
+    unexpected: 'Algo deu errado ao falar com o painel.',
+    confirmClear: 'Limpar a lista? As vagas saem do painel e não voltam nas próximas buscas.',
+    noDate: 'Data não informada',
+    noGaps: 'Nenhum gap relevante identificado.',
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const state = { jobs: [], updatedAt: null, loaded: false, open: new Set(), roles: '' };
+  const relativeTime = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' });
+
+  function el(tag, attrs = {}, ...children) {
+    const node = document.createElement(tag);
+    for (const [name, value] of Object.entries(attrs)) {
+      if (name === 'text') node.textContent = value;
+      else node.setAttribute(name, value);
+    }
+    node.append(...children);
+    return node;
+  }
+
+  const fold = (value) => String(value ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+  const asText = (value) => (typeof value === 'string' ? value : '');
+  const asList = (value) => (Array.isArray(value) ? value.filter((item) => typeof item === 'string') : []);
+
+  function safeHref(raw) {
+    try {
+      const url = new URL(raw);
+      return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function normalizeJob(job) {
+    const score = Math.round(Number(job?.score)) || 0;
+    return {
+      company: asText(job?.company),
+      title: asText(job?.title),
+      targetRole: asText(job?.targetRole),
+      location: asText(job?.location),
+      workMode: asText(job?.workMode),
+      url: asText(job?.url),
+      postedAt: asText(job?.postedAt) || null,
+      score: Math.min(SCORE_MAX, Math.max(0, score)),
+      reasons: asList(job?.reasons),
+      gaps: asList(job?.gaps),
+      status: Object.values(STATUS).includes(job?.status) ? job.status : STATUS.NEW,
+    };
+  }
+
+  function postedLabel(postedAt) {
+    const now = new Date();
+    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const days = Math.round((Date.parse(postedAt) - today) / DAY_MS);
+    return Number.isFinite(days) ? `Publicada ${relativeTime.format(Math.min(days, 0), 'day')}` : TEXT.noDate;
+  }
+
+  function visibleJobs() {
+    const query = fold($('q').value.trim());
+    const status = $('status').value;
+    const role = $('role').value;
+    const byScore = (a, b) => b.score - a.score;
+    const byDate = (a, b) => (b.postedAt ?? '').localeCompare(a.postedAt ?? '') || byScore(a, b);
+    return state.jobs
+      .filter((job) => {
+        if (status === FILTER.ALL) return true;
+        if (status === FILTER.ACTIVE) return job.status !== STATUS.DISMISSED;
+        return job.status === status;
+      })
+      .filter((job) => !role || job.targetRole === role)
+      .filter((job) => !query || fold(`${job.company} ${job.title} ${job.location}`).includes(query))
+      .sort($('sort').value === SORT_BY_DATE ? byDate : byScore);
+  }
+
+  function statusButton(job, status, label) {
+    const pressed = job.status === status;
+    const button = el('button', {
+      type: 'button',
+      class: 'btn',
+      'aria-pressed': String(pressed),
+      'aria-label': `${label}: ${job.title}, ${job.company}`,
+      'data-focus-key': `${status}|${job.url}`,
+      text: label,
+    });
+    button.addEventListener('click', () => change('PATCH', { url: job.url, status: pressed ? STATUS.NEW : status }));
+    return button;
+  }
+
+  const bulletList = (items) => el('ul', {}, ...items.map((item) => el('li', { text: item })));
+
+  function renderJob(job) {
+    const band = job.score >= SCORE_HIGH ? 'high' : job.score >= SCORE_MID ? 'mid' : 'low';
+    const fill = el('span', { class: 'fill' });
+    fill.style.width = `${job.score}%`;
+    const place = [job.location, WORK_MODE_LABEL[job.workMode]].filter(Boolean).join(' · ');
+
+    const summary = el('summary', {},
+      el('span', { class: 'chevron', 'aria-hidden': 'true' }),
+      el('span', {},
+        el('span', { class: 'job-title', text: job.title }),
+        el('span', { class: 'job-company', text: job.company })),
+      el('span', { class: 'job-meta' }, el('span', { text: place }), el('span', { text: postedLabel(job.postedAt) })),
+      el('span', { class: `score ${band}` },
+        el('span', { class: 'bar', 'aria-hidden': 'true' }, fill),
+        el('span', { class: 'pct' }, `${job.score}%`, el('span', { class: 'sr-only', text: ' de compatibilidade' }))));
+
+    const footer = el('p', { class: 'body-footer muted' });
+    const href = safeHref(job.url);
+    if (href) {
+      footer.append(el('a', { class: 'btn btn-link', href, target: '_blank', rel: 'noopener noreferrer', text: 'Ver vaga' }));
+    }
+    if (job.targetRole) footer.append(`Cargo-alvo: ${job.targetRole}`);
+
+    const body = el('div', { class: 'body' },
+      el('section', {}, el('h2', { text: 'Por que combina' }), bulletList(job.reasons)),
+      el('section', {},
+        el('h2', { text: 'Gaps que podem eliminar' }),
+        job.gaps.length ? bulletList(job.gaps) : el('p', { class: 'muted', text: TEXT.noGaps })),
+      footer);
+
+    const details = el('details', {}, summary, body);
+    details.open = state.open.has(job.url);
+    details.addEventListener('toggle', () => {
+      if (details.open) state.open.add(job.url);
+      else state.open.delete(job.url);
+    });
+
+    return el('li', { class: 'job', 'data-status': job.status },
+      details,
+      el('div', { class: 'actions' },
+        statusButton(job, STATUS.APPLIED, 'Candidatei'),
+        statusButton(job, STATUS.DISMISSED, 'Descartar')));
+  }
+
+  function renderRoles() {
+    const roles = [...new Set(state.jobs.map((job) => job.targetRole).filter(Boolean))].sort();
+    if (roles.join('\n') === state.roles) return;
+    state.roles = roles.join('\n');
+    const select = $('role');
+    const current = select.value;
+    select.replaceChildren(el('option', { value: '', text: 'Todos' }), ...roles.map((role) => el('option', { value: role, text: role })));
+    select.value = roles.includes(current) ? current : '';
+  }
+
+  function render() {
+    const focusKey = document.activeElement?.dataset?.focusKey;
+    renderRoles();
+
+    const total = state.jobs.length;
+    const counted = (status, noun) => {
+      const amount = status ? state.jobs.filter((job) => job.status === status).length : total;
+      return `${amount} ${amount === 1 ? noun : `${noun}s`}`;
+    };
+    $('counts').textContent = total
+      ? [counted(null, 'vaga'), counted(STATUS.NEW, 'nova'), counted(STATUS.APPLIED, 'candidatada'), counted(STATUS.DISMISSED, 'descartada')].join(' · ')
+      : 'Nenhuma vaga na lista';
+    $('updated').textContent = state.updatedAt
+      ? `Atualizado às ${new Date(state.updatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`
+      : '';
+    $('clear').disabled = total === 0;
+
+    const visible = visibleJobs();
+    $('list').replaceChildren(...visible.map(renderJob));
+    $('empty').hidden = total > 0;
+    $('no-match').hidden = total === 0 || visible.length > 0;
+
+    if (focusKey) {
+      const target = [...document.querySelectorAll('[data-focus-key]')].find((node) => node.dataset.focusKey === focusKey);
+      (target ?? $('list')).focus();
+    }
+  }
+
+  function showNotice(message) {
+    $('notice').textContent = message;
+    $('notice').hidden = false;
+  }
+
+  async function api(method, body) {
+    const response = await fetch(API_URL, {
+      method,
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error ?? TEXT.unexpected);
+    return data;
+  }
+
+  function apply(store) {
+    $('notice').hidden = true;
+    if (state.loaded && store.updatedAt === state.updatedAt) return;
+    state.loaded = true;
+    state.updatedAt = store.updatedAt ?? null;
+    state.jobs = (Array.isArray(store.jobs) ? store.jobs : []).map(normalizeJob);
+    render();
+  }
+
+  async function change(method, body) {
+    try {
+      apply(await api(method, body));
+    } catch (error) {
+      showNotice(error instanceof TypeError ? TEXT.offline : error.message);
+    }
+  }
+
+  const refresh = () => change('GET');
+
+  for (const id of ['q', 'status', 'role', 'sort']) $(id).addEventListener('input', render);
+  $('clear').addEventListener('click', () => {
+    if (confirm(TEXT.confirmClear)) change('DELETE');
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refresh();
+  });
+  // Plain polling, fine for a local single-user panel; switch to server-sent events if it ever needs to feel instant.
+  setInterval(() => {
+    if (!document.hidden) refresh();
+  }, POLL_MS);
+  refresh();
+</script>
+</body>
+</html>

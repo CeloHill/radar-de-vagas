@@ -1,0 +1,5 @@
+resume/*
+!resume/.gitkeep
+data/*
+!data/jobs.example.json
+.DS_Store
